@@ -88,21 +88,48 @@ change seems to need a new dependency, stop and ask before adding it.
 Base package: `com.dmwatch.instagramnotifications`
 
 ```
-MainActivity.kt            — main screen host (DM list)
+MainActivity.kt            — main screen host
 SettingsActivity.kt        — settings screen host
 service/
-  InstagramDmListenerService.kt   — NotificationListenerService, filters for Instagram DMs
+  IgNotificationListener.kt       — NotificationListenerService, captures Instagram notifications
 data/                       — Room database, DAOs, entities (local persistence only)
 ui/
   screens/                  — Composable screens (main list, settings)
   theme/                    — Compose Material 3 theme (Color/Type/Theme)
+util/                       — small stateless helpers (e.g. notification-access check)
 ```
+
+## Development stages
+
+This app is being built in stages rather than in one pass, so the
+notification listener's exact behavior at any given time may temporarily
+differ from the final "What the app does" section above. This section is
+kept up to date with which stage is current.
+
+- **Stage 0 — skeleton (done).** Empty project structure only: Gradle
+  setup, manifest with the service declaration and its binding permission,
+  Compose/Material3 theme boilerplate, placeholder Activities/service with
+  no behavior.
+- **Stage 1 — discovery mode (current).** `IgNotificationListener` captures
+  *every* notification posted by `com.instagram.android`, with no filtering
+  by channel, category, or content — this is intentional and temporary, to
+  observe the raw shape of Instagram's notifications before any DM-specific
+  filtering is written. Each captured notification is logged verbatim into
+  a Room table `raw_notifications`: `packageName`, `channelId`, `sbn.key`,
+  `sbn.tag`, `sbn.postTime`, `EXTRA_TITLE`, `EXTRA_TEXT`, `EXTRA_SUB_TEXT`,
+  `EXTRA_BIG_TEXT`, `category`, whether `contentIntent` is present, and the
+  full list of extras keys found. The main screen lists these raw records
+  in chronological order with an "Export all as text" button (copies to
+  the clipboard). The settings screen has a button to open notification
+  access settings plus a granted/not-granted indicator. There is no
+  filtering and no tap-to-open behavior yet — those come in a later stage,
+  once the raw data shows which fields reliably distinguish a DM
+  notification.
 
 ## Current state
 
-Only the empty project skeleton exists: Gradle setup, manifest with the
-service declaration and its binding permission, Compose/Material3 theme
-boilerplate, and placeholder Activities/service with no behavior yet
-(`// TODO` markers mark where capture, persistence, and list/tap logic will
-go). No notification-capture logic, no Room schema, and no UI beyond empty
-Compose surfaces have been written yet — that comes in a later pass.
+Stage 1 (discovery mode) is implemented: Room schema (`raw_notifications`),
+the unfiltered capture service, the raw-list main screen with clipboard
+export, and the settings screen with a live notification-access indicator.
+No DM-specific filtering, no persisted `PendingIntent` handling, and no
+tap-to-open behavior exist yet — those are later stages.
