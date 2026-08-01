@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      No <uses-permission> entries are required for this app.
+
+      Reading Instagram's posted notifications does not require a manifest
+      permission: it requires the user to grant "Notification access" to
+      this app from system Settings, which the app requests by sending the
+      user to android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS.
+      The system enforces that access via the android:permission attribute
+      on the <service> element below (BIND_NOTIFICATION_LISTENER_SERVICE),
+      which ensures only the OS can bind to the listener.
+
+      There is no INTERNET permission because this app never performs
+      network requests: everything it stores stays on-device (Room).
+    -->
+
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.InstagramDmTracker"
+        android:supportsRtl="true">
+
+        <!-- Main screen: Stage 1 shows every raw notification captured from Instagram -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.InstagramDmTracker">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Settings screen (e.g. notification access shortcut, clear data) -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_title" />
+
+        <!--
+          Stage 1 (discovery mode): captures every notification posted by
+          com.instagram.android with no filtering, so the raw shape of its
+          notifications can be inspected before DM-specific filtering is
+          built. android:permission ensures only the system can bind to
+          this service.
+        -->
+        <service
+            android:name=".service.IgNotificationListener"
+            android:label="@string/app_name"
+            android:exported="false"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+    </application>
+
+</manifest>
