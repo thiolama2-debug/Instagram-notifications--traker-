@@ -1,0 +1,5 @@
+<resources>
+    <!-- Compose supplies Material 3 theming at runtime; this is only the
+         window background/system-bar theme applied before Compose draws. -->
+    <style name="Theme.InstagramDmTracker" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
